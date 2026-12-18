@@ -63,7 +63,7 @@ object Claude {
     }
 }
 
-/** APIs no formato chat/completions da OpenAI: xAI/Grok (xai-...) e Groq (gsk_...). */
+/** APIs no formato chat/completions da OpenAI: xAI/Grok (xai-...), Groq (gsk_...) e NVIDIA (nvapi-...). */
 object Grok {
     fun call(
         url: String,
@@ -72,7 +72,8 @@ object Grok {
         tools: JSONArray,
         messages: JSONArray,
         parallel: Boolean,
-        maxTokens: Int
+        maxTokens: Int,
+        extra: JSONObject?
     ): JSONObject {
         val body = JSONObject()
             .put("model", model)
@@ -81,12 +82,13 @@ object Grok {
             .put("tool_choice", "auto")
             .put("parallel_tool_calls", parallel)
             .put("max_tokens", maxTokens)
-            .toString()
-            .toByteArray(Charsets.UTF_8)
+        if (extra != null) {
+            for (k in extra.keys()) body.put(k, extra.get(k))
+        }
         return postJson(
             url,
             mapOf("authorization" to "Bearer $apiKey"),
-            body
+            body.toString().toByteArray(Charsets.UTF_8)
         )
     }
 }
