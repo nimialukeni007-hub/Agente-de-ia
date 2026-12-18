@@ -5,10 +5,10 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
-/** POST JSON com 3 tentativas em caso de 429/5xx. Sem dependências externas. */
+/** POST JSON com 4 tentativas em caso de 429/5xx. Sem dependências externas. */
 private fun postJson(url: String, headers: Map<String, String>, body: ByteArray): JSONObject {
     var lastError = ""
-    repeat(3) { attempt ->
+    repeat(4) { attempt ->
         val conn = URL(url).openConnection() as HttpURLConnection
         try {
             conn.requestMethod = "POST"
@@ -30,7 +30,9 @@ private fun postJson(url: String, headers: Map<String, String>, body: ByteArray)
         } finally {
             conn.disconnect()
         }
-        Thread.sleep(2000L * (attempt + 1))
+        val rateLimited = lastError.startsWith("API 429")
+        if (rateLimited) AgentService.log("Aviso: limite da API atingido, a esperar um pouco...")
+        Thread.sleep(if (rateLimited) 12_000L * (attempt + 1) else 2000L * (attempt + 1))
     }
     throw RuntimeException(lastError)
 }
@@ -77,6 +79,7 @@ object Grok {
             .put("tools", tools)
             .put("tool_choice", "auto")
             .put("parallel_tool_calls", parallel)
+            .put("max_tokens", if (parallel) 1500 else 450)
             .toString()
             .toByteArray(Charsets.UTF_8)
         return postJson(
