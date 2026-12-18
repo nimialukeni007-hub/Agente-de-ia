@@ -46,14 +46,11 @@ object Claude {
     ): JSONObject {
         val body = JSONObject()
             .put("model", model)
-            .put("max_tokens", 1024)
+            .put("max_tokens", 1500)
             .put("system", system)
             .put("tools", tools)
             .put("messages", messages)
-            .put(
-                "tool_choice",
-                JSONObject().put("type", "auto").put("disable_parallel_tool_use", true)
-            )
+            .put("tool_choice", JSONObject().put("type", "auto"))
             .toString()
             .toByteArray(Charsets.UTF_8)
         return postJson(
@@ -66,13 +63,20 @@ object Claude {
 
 /** APIs no formato chat/completions da OpenAI: xAI/Grok (xai-...) e Groq (gsk_...). */
 object Grok {
-    fun call(url: String, apiKey: String, model: String, tools: JSONArray, messages: JSONArray): JSONObject {
+    fun call(
+        url: String,
+        apiKey: String,
+        model: String,
+        tools: JSONArray,
+        messages: JSONArray,
+        parallel: Boolean
+    ): JSONObject {
         val body = JSONObject()
             .put("model", model)
             .put("messages", messages)
             .put("tools", tools)
             .put("tool_choice", "auto")
-            .put("parallel_tool_calls", false)
+            .put("parallel_tool_calls", parallel)
             .toString()
             .toByteArray(Charsets.UTF_8)
         return postJson(
