@@ -71,7 +71,8 @@ object Grok {
         model: String,
         tools: JSONArray,
         messages: JSONArray,
-        parallel: Boolean
+        parallel: Boolean,
+        maxTokens: Int
     ): JSONObject {
         val body = JSONObject()
             .put("model", model)
@@ -79,7 +80,7 @@ object Grok {
             .put("tools", tools)
             .put("tool_choice", "auto")
             .put("parallel_tool_calls", parallel)
-            .put("max_tokens", if (parallel) 1500 else 450)
+            .put("max_tokens", maxTokens)
             .toString()
             .toByteArray(Charsets.UTF_8)
         return postJson(
